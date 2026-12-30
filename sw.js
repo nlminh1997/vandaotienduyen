@@ -1,19 +1,19 @@
 // Bump this name and the readiness check with each release.
 const extras=['manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','art170-0.js','art170-1.js','art170-2.js','art170-3.js']
 const root=self.registration.scope
-const cacheID='vandao-dev-170-'+root
+const cacheID='vandao-release-100-'+root
 const indexURL=new URL('index.html',root).href
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const response=await fetch(indexURL,{cache:'no-store'})
  if(!response.ok)throw Error('Không tải được game')
  const content=await response.clone().text()
- if(!content.includes('name="vd-release" content="1.7.0-DEV"')||!content.trimEnd().endsWith('</html>'))throw Error('Sai phiên bản hoặc tệp không đầy đủ')
+ if(!content.includes('name="vd-release" content="1.0.0"')||!content.trimEnd().endsWith('</html>'))throw Error('Sai phiên bản hoặc tệp không đầy đủ')
  const cache=await caches.open(cacheID)
  await cache.addAll(extras.map(x=>'./'+x))
  await cache.put(indexURL,response)
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- for(const k of await caches.keys())if(k.startsWith('vandao-dev-')&&k.endsWith('-'+root)&&k!==cacheID)await caches.delete(k)
+ for(const k of await caches.keys())if(/^vandao-(dev|release)-/.test(k)&&k.endsWith('-'+root)&&k!==cacheID)await caches.delete(k)
  await self.clients.claim()
 })()))
 self.addEventListener('fetch',event=>{
